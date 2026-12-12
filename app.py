@@ -33,6 +33,11 @@ def build_options(outdir: Path, progress_cb):
         "progress_hooks": [progress_cb],
         "quiet": True,
         "no_warnings": True,
+        "extractor_args": {
+            "generic": {
+                "impersonate": ["chrome"]
+            }
+        },
     }
     if fmt == "MP3":
         opts["format"] = "bestaudio/best"
