@@ -57,9 +57,19 @@ if st.button("Конвертирай", type="primary", disabled=not url.strip())
     def hook(d):
         if d["status"] == "downloading":
             total = d.get("total_bytes") or d.get("total_bytes_estimate")
+            parts = ["Теглене..."]
             if total:
-                bar.progress(min(d["downloaded_bytes"] / total, 1.0))
-            status.text(f"Теглене... {d.get('_percent_str', '').strip()} {d.get('_speed_str', '').strip()}")
+                frac = min(d["downloaded_bytes"] / total, 1.0)
+                bar.progress(frac)
+                parts.append(f"{frac * 100:.0f}%")
+            speed = d.get("speed")
+            if speed:
+                parts.append(f"{speed / 1024 / 1024:.1f} MB/s")
+            eta = d.get("eta")
+            if eta is not None:
+                m, s = divmod(int(eta), 60)
+                parts.append(f"остават ~{m}:{s:02d} мин")
+            status.text(" · ".join(parts))
         elif d["status"] == "finished":
             bar.progress(1.0)
             status.text("Обработка (конвертиране)...")
