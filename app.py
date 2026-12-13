@@ -41,6 +41,7 @@ def build_options(outdir: Path, progress_cb, cookie_path: Path | None = None):
         "progress_hooks": [progress_cb],
         "quiet": True,
         "no_warnings": True,
+        "js_runtimes": {"node": {}},
         "extractor_args": {
             "generic": {
                 "impersonate": ["chrome"]
