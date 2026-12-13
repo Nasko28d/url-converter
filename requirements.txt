@@ -1,3 +1,2 @@
 streamlit
-yt-dlp[default,curl-cffi] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz
-yt-dlp-ejs
+yt-dlp
