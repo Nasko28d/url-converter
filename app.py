@@ -25,8 +25,16 @@ else:
 
 playlist = st.checkbox("Изтегли целия плейлист (ако линкът е плейлист)", value=False)
 
+# Падащо меню за бисквитки (полезно при грешка 403 / Cloudflare в Streamlit Cloud)
+with st.expander("⚙️ Разширени настройки (при грешка 403 / Cloudflare)"):
+    cookies_file = st.file_uploader(
+        "Качи cookies.txt (Netscape формат)",
+        type=["txt"],
+        help="Използвай разширение като 'Get cookies.txt LOCALLY' за Chrome/Edge, за да експортираш бисквитките от сайта."
+    )
 
-def build_options(outdir: Path, progress_cb):
+
+def build_options(outdir: Path, progress_cb, cookie_path: Path | None = None):
     opts = {
         "outtmpl": str(outdir / "%(title).150B [%(id)s].%(ext)s"),
         "noplaylist": not playlist,
@@ -39,6 +47,10 @@ def build_options(outdir: Path, progress_cb):
             }
         },
     }
+
+    if cookie_path is not None:
+        opts["cookiefile"] = str(cookie_path)
+
     if fmt == "MP3":
         opts["format"] = "bestaudio/best"
         opts["postprocessors"] = [
@@ -58,6 +70,12 @@ if st.button("Конвертирай", type="primary", disabled=not url.strip())
     outdir = Path(tempfile.mkdtemp(prefix="urlconv_"))
     bar = st.progress(0.0)
     status = st.empty()
+
+    # Записване на качения cookies.txt във временната папка, ако има такъв
+    cookie_path = None
+    if cookies_file is not None:
+        cookie_path = outdir / "cookies.txt"
+        cookie_path.write_bytes(cookies_file.getvalue())
 
     def hook(d):
         if d["status"] == "downloading":
@@ -80,7 +98,7 @@ if st.button("Конвертирай", type="primary", disabled=not url.strip())
             status.text("Обработка (конвертиране)...")
 
     try:
-        with yt_dlp.YoutubeDL(build_options(outdir, hook)) as ydl:
+        with yt_dlp.YoutubeDL(build_options(outdir, hook, cookie_path)) as ydl:
             ydl.extract_info(url.strip(), download=True)
         ext = "mp3" if fmt == "MP3" else "mp4"
         files = sorted(outdir.glob(f"*.{ext}"))
